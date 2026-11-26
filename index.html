@@ -16,6 +16,7 @@
         .upload-area:hover { border-color: #4299e1; background-color: #ebf8ff; }
         .upload-area.dragover { border-color: #3182ce; background-color: #bee3f8; }
         .date-filter-active { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .checklist { max-height: 8rem; overflow-y: auto; border: 1px solid #d1d5db; border-radius: .5rem; background: #fff; }
     </style>
 </head>
 <body class="bg-gray-50">
@@ -43,16 +44,17 @@
         </div>
     </header>
 
+    <!-- ===================== FILTERS ===================== -->
     <div class="container mx-auto px-6 mt-6">
         <div class="bg-white rounded-xl shadow p-4 border border-gray-200">
 
             <div class="flex flex-col lg:flex-row gap-4 mb-4">
                 <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">จังหวัด</label>
-                        <select id="filterProvince" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                            <option value="">ทั้งหมด</option>
-                        </select>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            จังหวัด <span class="text-xs text-indigo-500 font-normal ml-1">(เลือกได้หลายจังหวัด)</span>
+                        </label>
+                        <div id="filterProvince" class="checklist"></div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">อำเภอ</label>
@@ -67,15 +69,14 @@
                         </select>
                     </div>
                 </div>
-                
+
                 <div class="flex-1 flex flex-col md:flex-row gap-4 items-start">
                     <div class="flex-1 w-full">
                         <label class="block text-sm font-medium text-gray-700 mb-1">
-                            โรค/ภัยสุขภาพ 
-                            <span class="text-xs text-indigo-500 font-normal ml-1">(กด Ctrl/Cmd เพื่อเลือกหลายโรค)</span>
+                            โรค/ภัยสุขภาพ <span class="text-xs text-indigo-500 font-normal ml-1">(เลือกได้หลายรายการ)</span>
                         </label>
-                        <select id="filterEventList" multiple class="w-full rounded-lg border-gray-300 border p-2 focus:ring-indigo-500 focus:border-indigo-500 h-24 text-sm overflow-y-auto">
-                        </select>
+                        <input type="text" id="eventSearch" placeholder="ค้นหาโรค..." class="w-full rounded-lg border-gray-300 border px-2 py-1 mb-1 text-sm">
+                        <div id="filterEventList" class="checklist"></div>
                     </div>
                     <div class="pt-6 w-full md:w-auto">
                         <button id="resetFilterBtn" class="w-full md:w-auto bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg transition-colors flex items-center justify-center whitespace-nowrap h-[42px]">
@@ -135,8 +136,10 @@
             </div>
         </div>
     </div>
+
     <div class="container mx-auto px-6 py-8">
 
+        <!-- ===================== SUMMARY CARDS ===================== -->
         <div id="summaryCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div class="bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-700 rounded-xl p-6 text-white card-shadow transform hover:scale-105 transition-transform">
                 <div class="flex items-center justify-between">
@@ -164,18 +167,19 @@
             </div>
         </div>
 
+        <!-- ===================== CHARTS ===================== -->
         <div id="chartsSection">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
                 <div class="bg-white rounded-xl card-shadow p-8 border-l-4 border-indigo-500">
                     <div class="flex items-center mb-6">
-                        <div class="bg-indigo-100 p-3 rounded-lg mr-4"><svg class="w-6 h-6 text-indigo-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd"/></svg></div>
+                        <div class="bg-indigo-100 p-3 rounded-lg mr-4 text-xl leading-none">🧩</div>
                         <div class="flex-1"><h3 id="eventGroupTitle" class="text-xl font-semibold text-gray-800">สัดส่วนกลุ่มโรคและภัยสุขภาพ</h3><p class="text-gray-600 text-sm">แสดงสัดส่วนเหตุการณ์ในแต่ละกลุ่มโรค</p></div>
                     </div>
                     <div class="h-96"><canvas id="eventGroupPieChart"></canvas></div>
                 </div>
                 <div class="bg-white rounded-xl card-shadow p-8 border-l-4 border-blue-500">
                     <div class="flex items-center mb-6">
-                        <div class="bg-blue-100 p-3 rounded-lg mr-4"><svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/></svg></div>
+                        <div class="bg-blue-100 p-3 rounded-lg mr-4 text-xl leading-none">📋</div>
                         <div class="flex-1"><h3 id="eventListTitle" class="text-xl font-semibold text-gray-800">ตารางแสดงรายชื่อโรคและภัยสุขภาพ</h3><p class="text-gray-600 text-sm">รายชื่อโรคและจำนวนเหตุการณ์เรียงตามลำดับ</p></div>
                     </div>
                     <div class="h-96 overflow-y-auto"><div id="eventListTable"></div></div>
@@ -184,7 +188,7 @@
 
             <div class="bg-white rounded-xl card-shadow p-8 mb-8 border-l-4 border-green-500">
                 <div class="flex items-center mb-6">
-                    <div class="bg-green-100 p-3 rounded-lg mr-4"><svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg></div>
+                    <div class="bg-green-100 p-3 rounded-lg mr-4 text-xl leading-none">📍</div>
                     <div class="flex-1"><h3 id="provinceTitle" class="text-xl font-semibold text-gray-800">การกระจายตามจังหวัด</h3><p class="text-gray-600 text-sm">จังหวัดที่มีเหตุการณ์มากที่สุด 10 อันดับแรก</p></div>
                 </div>
                 <div class="h-96"><canvas id="provinceChart"></canvas></div>
@@ -192,30 +196,31 @@
 
             <div class="bg-white rounded-xl card-shadow p-8 mb-8 border-l-4 border-purple-500">
                 <div class="flex items-center mb-6">
-                    <div class="bg-purple-100 p-3 rounded-lg mr-4"><svg class="w-6 h-6 text-purple-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 0l-2 2a1 1 0 101.414 1.414L8 10.414l1.293 1.293a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg></div>
+                    <div class="bg-purple-100 p-3 rounded-lg mr-4 text-xl leading-none">📈</div>
                     <div class="flex-1"><h3 id="timelineTitle" class="text-xl font-semibold text-gray-800">แนวโน้มเหตุการณ์ตามเวลา</h3><p class="text-gray-600 text-sm">การเปลี่ยนแปลงจำนวนเหตุการณ์เปรียบเทียบแต่ละปี</p></div>
                 </div>
                 <div class="h-96"><canvas id="timelineChart"></canvas></div>
             </div>
+
             <div class="bg-white rounded-xl card-shadow p-8 mb-8 border-l-4 border-sky-500">
-    <div class="flex items-center mb-6 gap-3">
-        <div class="bg-sky-100 p-3 rounded-lg mr-1 text-xl leading-none">📅</div>
-        <div class="flex-1">
-            <h3 id="weeklyTitle" class="text-xl font-semibold text-gray-800">แนวโน้มเหตุการณ์รายสัปดาห์</h3>
-            <p class="text-gray-600 text-sm">จำนวนเหตุการณ์ต่อสัปดาห์ (สัปดาห์เริ่มวันจันทร์)</p>
-        </div>
-        <select id="weeklyMode" class="rounded-lg border-gray-300 border p-2 text-sm">
-            <option value="continuous">ต่อเนื่องตามเวลา</option>
-            <option value="byYear">เปรียบเทียบรายปี (สัปดาห์ที่ 1–53)</option>
-        </select>
-    </div>
-    <div class="h-96"><canvas id="weeklyChart"></canvas></div>
-</div>
+                <div class="flex items-center mb-6 gap-3">
+                    <div class="bg-sky-100 p-3 rounded-lg mr-1 text-xl leading-none">📅</div>
+                    <div class="flex-1">
+                        <h3 id="weeklyTitle" class="text-xl font-semibold text-gray-800">แนวโน้มเหตุการณ์รายสัปดาห์</h3>
+                        <p class="text-gray-600 text-sm">จำนวนเหตุการณ์ต่อสัปดาห์ (สัปดาห์เริ่มวันจันทร์)</p>
+                    </div>
+                    <select id="weeklyMode" class="rounded-lg border-gray-300 border p-2 text-sm">
+                        <option value="continuous">ต่อเนื่องตามเวลา</option>
+                        <option value="byYear">เปรียบเทียบรายปี (สัปดาห์ที่ 1–53)</option>
+                    </select>
+                </div>
+                <div class="h-96"><canvas id="weeklyChart"></canvas></div>
+            </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div class="bg-white rounded-xl card-shadow p-8 border-l-4 border-orange-500">
                     <div class="flex items-center mb-6">
-                        <div class="bg-orange-100 p-3 rounded-lg mr-4"><svg class="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg></div>
+                        <div class="bg-orange-100 p-3 rounded-lg mr-4 text-xl leading-none">⚠️</div>
                         <div class="flex-1"><h3 id="priorityTitle" class="text-xl font-semibold text-gray-800">เกณฑ์ตรวจสอบข่าว</h3><p class="text-gray-600 text-sm">การจำแนกตามเกณฑ์และประสิทธิภาพระบบ</p></div>
                     </div>
                     <div class="flex flex-col gap-6">
@@ -234,7 +239,7 @@
                 </div>
                 <div class="bg-white rounded-xl card-shadow p-8 border-l-4 border-teal-500">
                     <div class="flex items-center mb-6">
-                        <div class="bg-teal-100 p-3 rounded-lg mr-4"><svg class="w-6 h-6 text-teal-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" clip-rule="evenodd"/></svg></div>
+                        <div class="bg-teal-100 p-3 rounded-lg mr-4 text-xl leading-none">✅</div>
                         <div class="flex-1"><h3 id="statusTitle" class="text-xl font-semibold text-gray-800">สถานะการติดตาม</h3><p class="text-gray-600 text-sm">ความคืบหน้าการดำเนินการ</p></div>
                     </div>
                     <div class="h-80"><canvas id="statusChart"></canvas></div>
@@ -242,10 +247,11 @@
             </div>
         </div>
 
+        <!-- ===================== DATA TABLE ===================== -->
         <div id="dataTableSection" class="bg-white rounded-xl card-shadow p-8 mt-8 border-l-4 border-gray-500">
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center">
-                    <div class="bg-gray-100 p-3 rounded-lg mr-4"><svg class="w-6 h-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" clip-rule="evenodd"/></svg></div>
+                    <div class="bg-gray-100 p-3 rounded-lg mr-4 text-xl leading-none">🗂️</div>
                     <div><h3 class="text-xl font-semibold text-gray-800">ตารางข้อมูลรายละเอียด</h3><p class="text-gray-600 text-sm">ข้อมูลเหตุการณ์ล่าสุด (แสดง 10 รายการล่าสุด)</p></div>
                 </div>
             </div>
@@ -257,6 +263,7 @@
             </div>
         </div>
 
+        <!-- ===================== UPLOAD ===================== -->
         <div class="mt-8">
             <div class="bg-white rounded-xl card-shadow border-l-4 border-indigo-500 overflow-hidden">
                 <button id="uploadToggle" class="w-full p-6 text-left hover:bg-gray-50 transition-colors flex items-center justify-between">
@@ -280,7 +287,7 @@
                     </div>
                     <div id="dateRangeForm" class="mb-6 hidden">
                         <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-                            <div class="flex items-center mb-3"><svg class="w-5 h-5 text-blue-600 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg><p class="text-blue-800 font-medium">กำหนดช่วงวันที่ข้อมูล (แสดงในหัว Dashboard)</p></div>
+                            <div class="flex items-center mb-3"><p class="text-blue-800 font-medium">📅 กำหนดช่วงวันที่ข้อมูล (แสดงในหัว Dashboard)</p></div>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div><label class="block text-sm font-medium text-gray-700 mb-2">วันที่เริ่มต้น</label><input type="date" id="customStartDate" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></div>
                                 <div><label class="block text-sm font-medium text-gray-700 mb-2">วันที่สิ้นสุด</label><input type="date" id="customEndDate" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></div>
@@ -299,7 +306,7 @@
                         </div>
                         <button id="downloadJsonBtn" class="mt-4 w-full bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center justify-center">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            ดาวน์โหลดข้อมูลปัจจุบัน (JSON)
+                            ดาวน์โหลดข้อมูลทั้งหมด (JSON)
                         </button>
                     </div>
                     <div id="fileInfo" class="mt-4 hidden">
@@ -313,67 +320,116 @@
         </div>
     </div>
 
+    <footer class="mt-12 py-6 text-center text-sm text-gray-500">
+        <hr class="mb-6 border-gray-200">
+        <p class="font-semibold text-gray-700">&copy; 2026 Situation Awareness Team (SAT), ODPC4.</p>
+        <p class="mt-1">All rights reserved. | Developed by SAT ODPC 4 Saraburi</p>
+    </footer>
+
+    <!-- ===================== MAIN SCRIPT ===================== -->
     <script>
         let chartInstances = {};
         let masterData  = [];
         let currentData = [];
         let fixedDateRange = null;
-
-        // Active date filter state
         let activeDateFilter = { year: '', dateStart: '', dateEnd: '' };
+        let isAuthenticated = false;
+
+        const MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+        const MONTHS_FULL  = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+        const PRIORITY_DCIR = 'เข้าเกณฑ์ตรวจสอบข่าว และ เข้าเกณฑ์ DCIR';
+        const PRIORITY_SME  = 'เข้าเกณฑ์ตรวจสอบข่าว แต่ไม่เข้าเกณฑ์ DCIR';
 
         // --- Element References ---
-        const uploadToggle   = document.getElementById('uploadToggle');
-        const uploadContent  = document.getElementById('uploadContent');
-        const uploadArrow    = document.getElementById('uploadArrow');
-        const uploadArea     = document.getElementById('uploadArea');
+        const uploadToggle    = document.getElementById('uploadToggle');
+        const uploadContent   = document.getElementById('uploadContent');
+        const uploadArrow     = document.getElementById('uploadArrow');
+        const uploadArea      = document.getElementById('uploadArea');
         const uploadContainer = document.getElementById('uploadContainer');
-        const fileInput      = document.getElementById('fileInput');
-        const fileInfo       = document.getElementById('fileInfo');
-        const authBtn        = document.getElementById('authBtn');
-        const authForm       = document.getElementById('authForm');
-        const authError      = document.getElementById('authError');
+        const fileInput       = document.getElementById('fileInput');
+        const fileInfo        = document.getElementById('fileInfo');
+        const authBtn         = document.getElementById('authBtn');
+        const authForm        = document.getElementById('authForm');
+        const authError       = document.getElementById('authError');
         const downloadJsonBtn = document.getElementById('downloadJsonBtn');
 
-        const filterProvince    = document.getElementById('filterProvince');
+        const filterProvince    = document.getElementById('filterProvince');     // checklist
         const filterDistrict    = document.getElementById('filterDistrict');
         const filterSubdistrict = document.getElementById('filterSubdistrict');
-        const filterEventList   = document.getElementById('filterEventList'); // <- เพิ่มตัวแปร DOM สำหรับ Event List
+        const filterEventList   = document.getElementById('filterEventList');    // checklist
+        const eventSearch       = document.getElementById('eventSearch');
         const resetFilterBtn    = document.getElementById('resetFilterBtn');
 
-        const filterYear        = document.getElementById('filterYear');
-        const filterDateStart   = document.getElementById('filterDateStart');
-        const filterDateEnd     = document.getElementById('filterDateEnd');
+        const filterYear         = document.getElementById('filterYear');
+        const filterDateStart    = document.getElementById('filterDateStart');
+        const filterDateEnd      = document.getElementById('filterDateEnd');
         const applyDateFilterBtn = document.getElementById('applyDateFilterBtn');
         const clearDateFilterBtn = document.getElementById('clearDateFilterBtn');
-        const dateFilterBadge   = document.getElementById('dateFilterBadge');
+        const dateFilterBadge    = document.getElementById('dateFilterBadge');
         const activeFilterSummary = document.getElementById('activeFilterSummary');
-        const activeFilterText  = document.getElementById('activeFilterText');
+        const activeFilterText   = document.getElementById('activeFilterText');
 
-        let isAuthenticated = false;
+        // ================================================================
+        //  HELPERS
+        // ================================================================
+        function esc(s) {
+            return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        function getChecked(box) {
+            return Array.from(box.querySelectorAll('input[type=checkbox]:checked')).map(i => i.value);
+        }
+
+        function renderCheckList(box, items) {
+            box.innerHTML = '';
+            [...items].filter(Boolean).sort().forEach(v => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center gap-2 px-2 py-1 text-sm hover:bg-indigo-50 cursor-pointer';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox'; cb.value = v; cb.className = 'rounded text-indigo-600';
+                const sp = document.createElement('span'); sp.textContent = v;
+                label.append(cb, sp);
+                box.appendChild(label);
+            });
+        }
+
+        function populateSelect(sel, items, defaultText = 'ทั้งหมด') {
+            sel.innerHTML = `<option value="">${defaultText}</option>`;
+            [...items].filter(Boolean).sort().forEach(item => {
+                const o = document.createElement('option');
+                o.value = o.textContent = item;
+                sel.appendChild(o);
+            });
+        }
+
+        // ISO 'yyyy-mm-dd' -> local Date (หลีกเลี่ยงการตีความเป็น UTC)
+        function isoToLocal(iso) {
+            const [y, m, d] = iso.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
 
         // ================================================================
         //  SHARED DATE PARSER
         // ================================================================
-       function parseThaiDate(v) {
-    if (v === null || v === undefined || v === '') return null;
-    if (v instanceof Date) return isNaN(v) ? null : v;
-    if (typeof v === 'number') return new Date(Math.round((v - 25569) * 86400000)); // Excel serial
-    const dateStr = String(v).trim();
-    const sep = dateStr.includes('-') ? '-' : dateStr.includes('/') ? '/' : null;
-    if (sep) {
-        const parts = dateStr.split(sep).map(Number);
-        if (parts.length === 3 && parts.every(n => !isNaN(n))) {
-            let day, month, year;
-            if (parts[0] > 31) { [year, month, day] = parts; }   // yyyy-mm-dd
-            else { [day, month, year] = parts; }                  // dd-mm-yyyy
-            if (year > 2500) year -= 543; // พ.ศ. → ค.ศ.
-            return new Date(year, month - 1, day);
+        function parseThaiDate(v) {
+            if (v === null || v === undefined || v === '') return null;
+            if (v instanceof Date) return isNaN(v) ? null : v;
+            if (typeof v === 'number') return new Date(Math.round((v - 25569) * 86400000)); // Excel serial
+            const dateStr = String(v).trim();
+            const sep = dateStr.includes('-') ? '-' : dateStr.includes('/') ? '/' : null;
+            if (sep) {
+                const parts = dateStr.split(sep).map(Number);
+                if (parts.length === 3 && parts.every(n => !isNaN(n))) {
+                    let day, month, year;
+                    if (parts[0] > 31) { [year, month, day] = parts; }   // yyyy-mm-dd
+                    else { [day, month, year] = parts; }                  // dd-mm-yyyy
+                    if (year > 2500) year -= 543; // พ.ศ. → ค.ศ.
+                    return new Date(year, month - 1, day);
+                }
+            }
+            const d = new Date(dateStr);
+            return isNaN(d) ? null : d;
         }
-    }
-    const d = new Date(dateStr);
-    return isNaN(d) ? null : d;
-}
 
         function toBuddhistYear(ceYear) { return ceYear + 543; }
 
@@ -393,88 +449,77 @@
                 opt.value = by; opt.textContent = `พ.ศ. ${by}`;
                 filterYear.appendChild(opt);
             });
-            if (prevVal) filterYear.value = prevVal; 
+            if (prevVal) filterYear.value = prevVal;
         }
 
         // ================================================================
         //  UNIFIED FILTER APPLICATION
         // ================================================================
         function applyFilters() {
-            const province    = filterProvince.value;
-            const district    = filterDistrict.value;
-            const subdistrict = filterSubdistrict.value;
-            
-            // ดึงค่าโรคทั้งหมดที่ถูกเลือก (Array)
-            const selectedEvents = Array.from(filterEventList.selectedOptions).map(opt => opt.value);
-            
-            const year        = activeDateFilter.year;
-            const dateStart   = activeDateFilter.dateStart;
-            const dateEnd     = activeDateFilter.dateEnd;
+            const provinces      = getChecked(filterProvince);
+            const district       = filterDistrict.value;
+            const subdistrict    = filterSubdistrict.value;
+            const selectedEvents = getChecked(filterEventList);
 
-            const dsDate = dateStart ? new Date(dateStart) : null;
-            const deDate = dateEnd   ? new Date(dateEnd)   : null;
+            const year      = activeDateFilter.year;
+            const dateStart = activeDateFilter.dateStart;
+            const dateEnd   = activeDateFilter.dateEnd;
+
+            const dsDate = dateStart ? isoToLocal(dateStart) : null;
+            const deDate = dateEnd   ? isoToLocal(dateEnd)   : null;
             if (deDate) deDate.setHours(23, 59, 59, 999);
 
-            const filtered = masterData.filter(item => {
-                if (province    && item.Province_Name    !== province)    return false;
+            currentData = masterData.filter(item => {
+                if (provinces.length && !provinces.includes(item.Province_Name)) return false;
                 if (district    && item.District_Name    !== district)    return false;
                 if (subdistrict && item.Subdistrict_Name !== subdistrict) return false;
-                
-                // ถ้ายูสเซอร์เลือกโรคใดๆ ไว้ (1 โรคขึ้นไป) และโรคในแถวข้อมูลนั้นไม่ตรงกับที่เลือก -> คัดออก
-                if (selectedEvents.length > 0 && !selectedEvents.includes(item.Event_list)) return false;
+                if (selectedEvents.length && !selectedEvents.includes(item.Event_list)) return false;
 
                 if (year || dsDate || deDate) {
                     const d = parseThaiDate(item.Date_Received);
                     if (!d || isNaN(d)) return false;
-                    if (year && !dsDate && !deDate) {
-                        if (toBuddhistYear(d.getFullYear()) !== parseInt(year)) return false;
-                    }
+                    if (year && !dsDate && !deDate && toBuddhistYear(d.getFullYear()) !== parseInt(year)) return false;
                     if (dsDate && d < dsDate) return false;
                     if (deDate && d > deDate) return false;
                 }
                 return true;
             });
 
-            currentData = filtered;
             updateDateFilterUI();
             processData(currentData);
         }
 
         // ================================================================
-        //  DATE FILTER UI FEEDBACK (ปรับให้แสดงข้อมูลโรคด้วย)
+        //  FILTER UI FEEDBACK
         // ================================================================
         function formatBEDate(iso) {
             if (!iso) return '?';
-            const d  = new Date(iso);
-            const by = d.getFullYear() + 543;
-            const mn = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-            return `${d.getDate()} ${mn[d.getMonth()]} ${by}`;
+            const d = isoToLocal(iso);
+            return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear() + 543}`;
         }
 
         function updateDateFilterUI() {
             const hasYear  = !!activeDateFilter.year;
             const hasRange = !!(activeDateFilter.dateStart || activeDateFilter.dateEnd);
-            const selectedEvents = Array.from(filterEventList.selectedOptions).map(o => o.value);
-            
-            // เช็กว่ามีการเปิดใช้งานตัวกรองใดๆ ในแถบข้อมูลไหม
-            const isActive = hasYear || hasRange || selectedEvents.length > 0;
+            const selectedEvents = getChecked(filterEventList);
+            const selProv        = getChecked(filterProvince);
+
+            const isActive = hasYear || hasRange || selectedEvents.length > 0 || selProv.length > 0;
 
             dateFilterBadge.classList.toggle('hidden', !(hasYear || hasRange));
             activeFilterSummary.classList.toggle('hidden', !isActive);
 
             if (isActive) {
-                let parts = [];
+                const parts = [];
                 if (hasYear && !hasRange) parts.push(`ปี พ.ศ. ${activeDateFilter.year}`);
                 if (hasRange) {
                     const s = activeDateFilter.dateStart ? formatBEDate(activeDateFilter.dateStart) : 'เริ่มต้น';
                     const e = activeDateFilter.dateEnd   ? formatBEDate(activeDateFilter.dateEnd)   : 'ปัจจุบัน';
                     parts.push(`ช่วงวันที่: ${s} – ${e}`);
                 }
-                // สรุปการเลือกโรค
-                if (selectedEvents.length > 0) {
-                    parts.push(`เลือก ${selectedEvents.length} โรค/ภัยสุขภาพ`);
-                }
-                
+                if (selProv.length > 0)        parts.push(`เลือก ${selProv.length} จังหวัด`);
+                if (selectedEvents.length > 0) parts.push(`เลือก ${selectedEvents.length} โรค/ภัยสุขภาพ`);
+
                 activeFilterText.textContent =
                     `กำลังกรองข้อมูล: ${parts.join(' | ')} — แสดงผล ${currentData.length.toLocaleString()} รายการ`;
             }
@@ -493,7 +538,7 @@
         });
 
         applyDateFilterBtn.addEventListener('click', () => {
-            const ds = filterDateStart.value; const de = filterDateEnd.value;
+            const ds = filterDateStart.value, de = filterDateEnd.value;
             if (ds && de && ds > de) { alert('วันที่เริ่มต้นต้องไม่มากกว่าวันที่สิ้นสุด'); return; }
             activeDateFilter.dateStart = ds; activeDateFilter.dateEnd = de;
             if (ds || de) { activeDateFilter.year = ''; filterYear.value = ''; }
@@ -507,78 +552,93 @@
         });
 
         // ================================================================
-        //  UPLOAD & AUTH 
+        //  UPLOAD & AUTH
         // ================================================================
-        uploadToggle.addEventListener('click', () => { uploadContent.classList.toggle('hidden'); uploadArrow.classList.toggle('rotate-180'); });
+        uploadToggle.addEventListener('click', () => {
+            uploadContent.classList.toggle('hidden');
+            uploadArrow.classList.toggle('rotate-180');
+        });
 
+        // หมายเหตุ: การตรวจสอบรหัสผ่านฝั่ง client ไม่ปลอดภัยจริง (ใครก็เปิด View Source ได้)
         authBtn.addEventListener('click', () => {
             const u = document.getElementById('username').value, p = document.getElementById('password').value;
             if (u === 'SAT Manager' && p === 'odpc004999') {
                 isAuthenticated = true; authForm.classList.add('hidden');
-                document.getElementById('dateRangeForm').classList.remove('hidden'); uploadContainer.classList.remove('hidden');
-                authError.classList.add('hidden'); document.getElementById('fileInfo').classList.add('hidden');
-            } else { authError.textContent = 'Username หรือ Password ไม่ถูกต้อง'; authError.classList.remove('hidden'); }
+                document.getElementById('dateRangeForm').classList.remove('hidden');
+                uploadContainer.classList.remove('hidden');
+                authError.classList.add('hidden'); fileInfo.classList.add('hidden');
+            } else {
+                authError.textContent = 'Username หรือ Password ไม่ถูกต้อง';
+                authError.classList.remove('hidden');
+            }
         });
         document.getElementById('password').addEventListener('keypress', e => { if (e.key === 'Enter') authBtn.click(); });
 
         document.getElementById('updateDateBtn').addEventListener('click', () => {
             const s = document.getElementById('customStartDate').value, e = document.getElementById('customEndDate').value;
-            if (s && e) { updateCustomDateRange(s, e); localStorage.setItem('customStartDate', s); localStorage.setItem('customEndDate', e); }
-            else alert('กรุณากรอกวันที่เริ่มต้นและวันที่สิ้นสุด');
+            if (s && e) {
+                updateCustomDateRange(s, e);
+                try { localStorage.setItem('customStartDate', s); localStorage.setItem('customEndDate', e); } catch (err) { console.warn(err); }
+            } else alert('กรุณากรอกวันที่เริ่มต้นและวันที่สิ้นสุด');
         });
 
         // ================================================================
         //  LOCATION & EVENT FILTER LOGIC
         // ================================================================
-        function populateSelect(sel, items, defaultText = 'ทั้งหมด') {
-            sel.innerHTML = `<option value="">${defaultText}</option>`;
-            [...items].sort().forEach(item => { if (item) { const o = document.createElement('option'); o.value = o.textContent = item; sel.appendChild(o); } });
-        }
-
         function initFilters(data) {
-            populateSelect(filterProvince, [...new Set(data.map(d => d.Province_Name))]);
+            renderCheckList(filterProvince, new Set(data.map(d => d.Province_Name)));
+            renderCheckList(filterEventList, new Set(data.map(d => d.Event_list)));
+            eventSearch.value = '';
             populateYearFilter(data);
-            
-            // ดึงรายชื่อ Event_list ทั้งหมดเพื่อนำมาใส่ใน Multiple Select
-            const events = [...new Set(data.map(d => d.Event_list).filter(Boolean))].sort();
-            filterEventList.innerHTML = ''; // เคลียร์ของเก่า (ไม่ต้องมี option "ทั้งหมด" เพราะใช้วิธีคลิกหลายอัน)
-            events.forEach(item => {
-                const o = document.createElement('option');
-                o.value = o.textContent = item;
-                // ตัดแต่งให้ตัวอักษรสวยงาม
-                o.className = "p-1 hover:bg-indigo-50 border-b border-gray-50"; 
-                filterEventList.appendChild(o);
-            });
-            // หากมีการเลือกโรค ให้รีรันการอัปเดตข้อมูล
-            filterEventList.addEventListener('change', applyFilters);
 
-            filterProvince.onchange = () => {
-                const prov = filterProvince.value;
-                filterDistrict.innerHTML = '<option value="">ทั้งหมด</option>';
-                filterSubdistrict.innerHTML = '<option value="">ทั้งหมด</option>';
-                filterDistrict.disabled = !prov;
-                filterSubdistrict.disabled = true;
-                if (prov) populateSelect(filterDistrict, [...new Set(data.filter(d => d.Province_Name === prov).map(d => d.District_Name))]);
-                applyFilters();
-            };
-            filterDistrict.onchange = () => {
-                const prov = filterProvince.value, dist = filterDistrict.value;
-                filterSubdistrict.innerHTML = '<option value="">ทั้งหมด</option>';
-                filterSubdistrict.disabled = !dist;
-                if (prov && dist) populateSelect(filterSubdistrict, [...new Set(data.filter(d => d.Province_Name === prov && d.District_Name === dist).map(d => d.Subdistrict_Name))]);
-                applyFilters();
-            };
-            filterSubdistrict.onchange = applyFilters;
-        }
-
-        resetFilterBtn.addEventListener('click', () => {
-            filterProvince.value = '';
             filterDistrict.innerHTML = '<option value="">ทั้งหมด</option>'; filterDistrict.disabled = true;
             filterSubdistrict.innerHTML = '<option value="">ทั้งหมด</option>'; filterSubdistrict.disabled = true;
-            
-            // ล้างค่าที่เลือกไว้ในช่องโรค
-            Array.from(filterEventList.options).forEach(opt => opt.selected = false);
-            
+        }
+
+        // ---- ผูก event ครั้งเดียว (ไม่ซ้อนกันเมื่ออัพโหลดไฟล์ใหม่) ----
+        filterProvince.addEventListener('change', () => {
+            const provs = getChecked(filterProvince);
+            filterDistrict.innerHTML = '<option value="">ทั้งหมด</option>';
+            filterSubdistrict.innerHTML = '<option value="">ทั้งหมด</option>';
+            filterDistrict.disabled = provs.length === 0;
+            filterSubdistrict.disabled = true;
+            if (provs.length) {
+                populateSelect(filterDistrict, new Set(
+                    masterData.filter(d => provs.includes(d.Province_Name)).map(d => d.District_Name)));
+            }
+            applyFilters();
+        });
+
+        filterDistrict.addEventListener('change', () => {
+            const provs = getChecked(filterProvince), dist = filterDistrict.value;
+            filterSubdistrict.innerHTML = '<option value="">ทั้งหมด</option>';
+            filterSubdistrict.disabled = !dist;
+            if (dist) {
+                populateSelect(filterSubdistrict, new Set(
+                    masterData.filter(d => provs.includes(d.Province_Name) && d.District_Name === dist)
+                              .map(d => d.Subdistrict_Name)));
+            }
+            applyFilters();
+        });
+
+        filterSubdistrict.addEventListener('change', applyFilters);
+        filterEventList.addEventListener('change', applyFilters);
+
+        eventSearch.addEventListener('input', e => {
+            const q = e.target.value.trim().toLowerCase();
+            filterEventList.querySelectorAll('label').forEach(l => {
+                l.style.display = l.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+
+        resetFilterBtn.addEventListener('click', () => {
+            filterProvince.querySelectorAll('input').forEach(cb => cb.checked = false);
+            filterEventList.querySelectorAll('input').forEach(cb => cb.checked = false);
+            eventSearch.value = '';
+            filterEventList.querySelectorAll('label').forEach(l => l.style.display = '');
+            filterDistrict.innerHTML = '<option value="">ทั้งหมด</option>'; filterDistrict.disabled = true;
+            filterSubdistrict.innerHTML = '<option value="">ทั้งหมด</option>'; filterSubdistrict.disabled = true;
+
             activeDateFilter = { year: '', dateStart: '', dateEnd: '' };
             filterYear.value = ''; filterDateStart.value = ''; filterDateEnd.value = '';
             applyFilters();
@@ -605,8 +665,12 @@
                 const s = localStorage.getItem('customStartDate'), e = localStorage.getItem('customEndDate');
                 if (s && e) updateCustomDateRange(s, e);
                 const stored = localStorage.getItem('uploadedData');
-                if (stored) { const p = JSON.parse(stored); masterData = p; currentData = p; initFilters(p); processData(p); return; }
-            } catch(e) { console.warn(e); }
+                if (stored) {
+                    const p = JSON.parse(stored);
+                    masterData = p; currentData = p; initFilters(p); processData(p);
+                    return;
+                }
+            } catch (e) { console.warn(e); }
             initializeSampleData();
         }
         document.addEventListener('DOMContentLoaded', loadSharedData);
@@ -617,37 +681,52 @@
         uploadArea.addEventListener('click', () => fileInput.click());
         uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
         uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
-        uploadArea.addEventListener('drop', e => { e.preventDefault(); uploadArea.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+        uploadArea.addEventListener('drop', e => {
+            e.preventDefault(); uploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
         fileInput.addEventListener('change', e => { if (e.target.files.length) handleFile(e.target.files[0]); });
 
         function handleFile(file) {
             if (!isAuthenticated) { alert('กรุณายืนยันตัวตนก่อนอัพโหลดไฟล์'); return; }
-            if (!file.name.match(/\.(xlsx|xls)$/)) { alert('กรุณาเลือกไฟล์ Excel (.xlsx หรือ .xls)'); return; }
+            if (!/\.(xlsx|xls)$/i.test(file.name)) { alert('กรุณาเลือกไฟล์ Excel (.xlsx หรือ .xls)'); return; }
             document.getElementById('fileName').textContent = file.name; fileInfo.classList.remove('hidden');
             const reader = new FileReader();
             reader.onload = e => {
-                const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                const jsonData = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-                document.getElementById('rowCount').textContent = jsonData.length;
-                masterData = jsonData; currentData = jsonData;
-                localStorage.setItem('uploadedData', JSON.stringify(jsonData));
-                activeDateFilter = { year: '', dateStart: '', dateEnd: '' };
-                filterYear.value = ''; filterDateStart.value = ''; filterDateEnd.value = '';
-                
-                // รีเซ็ตตัวเลือกโรคด้วย
-                if(filterEventList) Array.from(filterEventList.options).forEach(opt => opt.selected = false);
-                
-                initFilters(jsonData); processData(jsonData);
-                uploadContent.classList.add('hidden'); uploadArrow.classList.remove('rotate-180');
+                try {
+                    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const jsonData = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+                    document.getElementById('rowCount').textContent = jsonData.length;
+                    masterData = jsonData; currentData = jsonData;
+
+                    // localStorage มีโควตา ~5MB: ถ้าไฟล์ใหญ่เกินไปให้ข้าม ไม่ให้ทั้งกระบวนการล้ม
+                    try { localStorage.setItem('uploadedData', JSON.stringify(jsonData)); }
+                    catch (err) { console.warn('ไม่สามารถบันทึกลง localStorage ได้ (ไฟล์ใหญ่เกินไป)', err); }
+
+                    activeDateFilter = { year: '', dateStart: '', dateEnd: '' };
+                    filterYear.value = ''; filterDateStart.value = ''; filterDateEnd.value = '';
+
+                    initFilters(jsonData);   // สร้างเช็คบล็อกใหม่ทั้งหมด (ล้างการเลือกเดิมให้อัตโนมัติ)
+                    updateDateFilterUI();
+                    processData(jsonData);
+                    uploadContent.classList.add('hidden'); uploadArrow.classList.remove('rotate-180');
+                } catch (err) {
+                    console.error(err);
+                    alert('ไม่สามารถอ่านไฟล์ Excel ได้');
+                }
             };
             reader.readAsArrayBuffer(file);
         }
 
         downloadJsonBtn.addEventListener('click', () => {
-            if (!currentData.length) { alert('ไม่มีข้อมูลสำหรับดาวน์โหลด'); return; }
-            const blob = new Blob([JSON.stringify(currentData, null, 2)], { type: 'application/json' });
+            // ดาวน์โหลดข้อมูลทั้งหมด (masterData) เพื่อให้นำไปวางเป็น data/dashboard_data.json ได้ครบ
+            const src = masterData.length ? masterData : currentData;
+            if (!src.length) { alert('ไม่มีข้อมูลสำหรับดาวน์โหลด'); return; }
+            const blob = new Blob([JSON.stringify(src, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob), a = document.createElement('a');
-            a.href = url; a.download = 'dashboard_data.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+            a.href = url; a.download = 'dashboard_data.json';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         });
 
         // ================================================================
@@ -675,9 +754,9 @@
         // ================================================================
         function processData(data) {
             document.getElementById('totalEvents').textContent    = data.length.toLocaleString();
-            document.getElementById('totalCases').textContent     = data.reduce((s,r) => s+(parseInt(r.case)||0), 0).toLocaleString();
-            document.getElementById('totalDeaths').textContent    = data.reduce((s,r) => s+(parseInt(r.Death)||0), 0).toLocaleString();
-            document.getElementById('totalProvinces').textContent = [...new Set(data.map(r => r.Province_Name))].length;
+            document.getElementById('totalCases').textContent     = data.reduce((s, r) => s + (parseInt(r.case) || 0), 0).toLocaleString();
+            document.getElementById('totalDeaths').textContent    = data.reduce((s, r) => s + (parseInt(r.Death) || 0), 0).toLocaleString();
+            document.getElementById('totalProvinces').textContent = new Set(data.map(r => r.Province_Name).filter(Boolean)).size;
 
             updateDateRange(data);
             createEventListTable(data);
@@ -691,6 +770,8 @@
             createDataTable(data);
         }
 
+        function fmtFullBE(d) { return `${d.getDate()} ${MONTHS_FULL[d.getMonth()]} ${d.getFullYear() + 543}`; }
+
         function updateDateRange(data) {
             if (fixedDateRange) {
                 document.getElementById('startDate').textContent = fixedDateRange.start;
@@ -700,15 +781,13 @@
             const dates = data.map(r => parseThaiDate(r.Date_Received)).filter(d => d && !isNaN(d));
             if (!dates.length) return;
             const min = new Date(Math.min(...dates)), max = new Date(Math.max(...dates));
-            const fmt = d => { const by = d.getFullYear()+543; const mn=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม']; return `${d.getDate()} ${mn[d.getMonth()]} ${by}`; };
-            fixedDateRange = { start: fmt(min), end: fmt(max) };
+            fixedDateRange = { start: fmtFullBE(min), end: fmtFullBE(max) };
             document.getElementById('startDate').textContent = fixedDateRange.start;
             document.getElementById('endDate').textContent   = fixedDateRange.end;
         }
 
         function updateCustomDateRange(s, e) {
-            const fmt = str => { const d=new Date(str), by=d.getFullYear()+543; const mn=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม']; return `${d.getDate()} ${mn[d.getMonth()]} ${by}`; };
-            fixedDateRange = { start: fmt(s), end: fmt(e) };
+            fixedDateRange = { start: fmtFullBE(isoToLocal(s)), end: fmtFullBE(isoToLocal(e)) };
             document.getElementById('startDate').textContent = fixedDateRange.start;
             document.getElementById('endDate').textContent   = fixedDateRange.end;
         }
@@ -719,17 +798,18 @@
         function createEventListTable(data) {
             const es = {};
             data.forEach(r => {
-                const ev = r.Event_list||'ไม่ระบุ', p = r.Priority||'';
-                if (!es[ev]) es[ev]={total:0,dcir:0,sme:0};
+                const ev = r.Event_list || 'ไม่ระบุ', p = r.Priority || '';
+                if (!es[ev]) es[ev] = { total: 0, dcir: 0, sme: 0 };
                 es[ev].total++;
-                if (p==='เข้าเกณฑ์ตรวจสอบข่าว และ เข้าเกณฑ์ DCIR') es[ev].dcir++;
-                else if (p==='เข้าเกณฑ์ตรวจสอบข่าว แต่ไม่เข้าเกณฑ์ DCIR') es[ev].sme++;
+                if (p === PRIORITY_DCIR) es[ev].dcir++;
+                else if (p === PRIORITY_SME) es[ev].sme++;
             });
-            const tot = Object.values(es).reduce((a,c)=>({total:a.total+c.total,dcir:a.dcir+c.dcir,sme:a.sme+c.sme}),{total:0,dcir:0,sme:0});
-            const sorted = Object.entries(es).sort(([,a],[,b])=>b.total-a.total);
+            const tot = Object.values(es).reduce((a, c) => ({ total: a.total + c.total, dcir: a.dcir + c.dcir, sme: a.sme + c.sme }), { total: 0, dcir: 0, sme: 0 });
+            const sorted = Object.entries(es).sort(([, a], [, b]) => b.total - a.total);
             const max = sorted.length ? sorted[0][1].total : 0;
-            document.getElementById('eventListTitle').textContent=`ตารางแสดงรายชื่อโรคและภัยสุขภาพ (N= ${tot.total.toLocaleString()})`;
-            let html=`<table class="min-w-full relative"><thead class="bg-gray-100 sticky top-0 z-50 shadow-md"><tr>
+            document.getElementById('eventListTitle').textContent = `ตารางแสดงรายชื่อโรคและภัยสุขภาพ (N= ${tot.total.toLocaleString()})`;
+
+            let html = `<table class="min-w-full relative"><thead class="bg-gray-100 sticky top-0 z-50 shadow-md"><tr>
                 <th class="px-2 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">ลำดับ</th>
                 <th class="px-2 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider w-1/3">รายชื่อโรค/ภัยสุขภาพ</th>
                 <th class="px-2 py-3 text-center text-xs font-medium text-gray-900 uppercase tracking-wider bg-gray-200">จำนวนรวม</th>
@@ -738,21 +818,24 @@
                 <th class="px-2 py-3 text-center text-xs font-medium text-green-700 uppercase tracking-wider bg-green-100">SME</th>
                 <th class="px-2 py-3 text-center text-xs font-medium text-green-700 uppercase tracking-wider bg-green-100">%</th>
             </tr></thead><tbody class="bg-white divide-y divide-gray-200">`;
-            sorted.forEach(([ev,st],i)=>{
-                const dp=st.total?(st.dcir/st.total*100).toFixed(1):'0.0', sp=st.total?(st.sme/st.total*100).toFixed(1):'0.0';
-                const inten=max?st.total/max:0, gv=Math.round(255-(inten*50)), bg=`rgba(34,${gv},34,${0.05+(inten*0.2)})`;
-                html+=`<tr class="hover:bg-gray-50 transition-colors">
-                    <td class="px-2 py-2 text-sm text-gray-900 font-medium text-center">${i+1}</td>
-                    <td class="px-2 py-2 text-sm text-gray-900 font-medium relative"><div class="absolute inset-0 opacity-30" style="background-color:${bg};width:100%;"></div><span class="relative z-10">${ev}</span></td>
+            sorted.forEach(([ev, st], i) => {
+                const dp = st.total ? (st.dcir / st.total * 100).toFixed(1) : '0.0';
+                const sp = st.total ? (st.sme / st.total * 100).toFixed(1) : '0.0';
+                const inten = max ? st.total / max : 0, gv = Math.round(255 - (inten * 50));
+                const bg = `rgba(34,${gv},34,${0.05 + (inten * 0.2)})`;
+                html += `<tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-2 py-2 text-sm text-gray-900 font-medium text-center">${i + 1}</td>
+                    <td class="px-2 py-2 text-sm text-gray-900 font-medium relative"><div class="absolute inset-0 opacity-30" style="background-color:${bg};width:100%;"></div><span class="relative z-10">${esc(ev)}</span></td>
                     <td class="px-2 py-2 text-sm text-gray-900 text-center font-bold bg-gray-50">${st.total.toLocaleString()}</td>
-                    <td class="px-2 py-2 text-sm text-gray-600 text-center font-medium">${st.dcir>0?st.dcir.toLocaleString():'-'}</td>
-                    <td class="px-2 py-2 text-xs text-gray-500 text-center">${st.dcir>0?dp+'%':'-'}</td>
-                    <td class="px-2 py-2 text-sm text-gray-600 text-center font-medium">${st.sme>0?st.sme.toLocaleString():'-'}</td>
-                    <td class="px-2 py-2 text-xs text-gray-500 text-center">${st.sme>0?sp+'%':'-'}</td>
+                    <td class="px-2 py-2 text-sm text-gray-600 text-center font-medium">${st.dcir > 0 ? st.dcir.toLocaleString() : '-'}</td>
+                    <td class="px-2 py-2 text-xs text-gray-500 text-center">${st.dcir > 0 ? dp + '%' : '-'}</td>
+                    <td class="px-2 py-2 text-sm text-gray-600 text-center font-medium">${st.sme > 0 ? st.sme.toLocaleString() : '-'}</td>
+                    <td class="px-2 py-2 text-xs text-gray-500 text-center">${st.sme > 0 ? sp + '%' : '-'}</td>
                 </tr>`;
             });
-            const td=tot.total?(tot.dcir/tot.total*100).toFixed(1):'0.0', ts=tot.total?(tot.sme/tot.total*100).toFixed(1):'0.0';
-            html+=`<tr class="bg-indigo-50 border-t-2 border-indigo-200 sticky bottom-0 z-50 font-bold shadow-inner">
+            const td = tot.total ? (tot.dcir / tot.total * 100).toFixed(1) : '0.0';
+            const ts = tot.total ? (tot.sme / tot.total * 100).toFixed(1) : '0.0';
+            html += `<tr class="bg-indigo-50 border-t-2 border-indigo-200 sticky bottom-0 z-50 font-bold shadow-inner">
                 <td class="px-2 py-3 text-sm text-indigo-900 text-center" colspan="2">รวมทั้งหมด</td>
                 <td class="px-2 py-3 text-sm text-indigo-900 text-center bg-indigo-100">${tot.total.toLocaleString()}</td>
                 <td class="px-2 py-3 text-sm text-indigo-900 text-center">${tot.dcir.toLocaleString()}</td>
@@ -760,75 +843,94 @@
                 <td class="px-2 py-3 text-sm text-indigo-900 text-center">${tot.sme.toLocaleString()}</td>
                 <td class="px-2 py-3 text-xs text-indigo-800 text-center">${ts}%</td>
             </tr></tbody></table>`;
-            document.getElementById('eventListTable').innerHTML=html;
+            document.getElementById('eventListTable').innerHTML = html;
         }
 
         function createEventGroupPieChart(data) {
-            const gc={};
-            data.forEach(r=>{ const g=r.Event_Group||'ไม่ระบุ'; gc[g]=(gc[g]||0)+1; });
-            const total=Object.values(gc).reduce((s,c)=>s+c,0);
-            const sg=Object.entries(gc).sort(([,a],[,b])=>b-a);
-            document.getElementById('eventGroupTitle').textContent=`สัดส่วนกลุ่มโรคและภัยสุขภาพ (N= ${total})`;
-            const ctx=document.getElementById('eventGroupPieChart').getContext('2d');
-            if(chartInstances.eventGroupPie)chartInstances.eventGroupPie.destroy();
-            chartInstances.eventGroupPie=new Chart(ctx,{type:'pie',data:{labels:sg.map(([n])=>n),datasets:[{data:sg.map(([,c])=>c),backgroundColor:['rgba(59,130,246,0.8)','rgba(16,185,129,0.8)','rgba(245,101,101,0.8)','rgba(139,92,246,0.8)','rgba(251,191,36,0.8)','rgba(236,72,153,0.8)','rgba(20,184,166,0.8)','rgba(249,115,22,0.8)','rgba(107,114,128,0.8)','rgba(34,197,94,0.8)'],borderColor:'#fff',borderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Sarabun',size:12},padding:15,usePointStyle:true,pointStyle:'circle'}},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed.toLocaleString()} ครั้ง (${((ctx.parsed/total)*100).toFixed(1)}%)`},titleFont:{family:'Sarabun',size:14},bodyFont:{family:'Sarabun',size:13}}}}});
+            const gc = {};
+            data.forEach(r => { const g = r.Event_Group || 'ไม่ระบุ'; gc[g] = (gc[g] || 0) + 1; });
+            const total = Object.values(gc).reduce((s, c) => s + c, 0);
+            const sg = Object.entries(gc).sort(([, a], [, b]) => b - a);
+            document.getElementById('eventGroupTitle').textContent = `สัดส่วนกลุ่มโรคและภัยสุขภาพ (N= ${total})`;
+            const ctx = document.getElementById('eventGroupPieChart').getContext('2d');
+            if (chartInstances.eventGroupPie) chartInstances.eventGroupPie.destroy();
+            chartInstances.eventGroupPie = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: sg.map(([n]) => n),
+                    datasets: [{
+                        data: sg.map(([, c]) => c),
+                        backgroundColor: ['rgba(59,130,246,0.8)','rgba(16,185,129,0.8)','rgba(245,101,101,0.8)','rgba(139,92,246,0.8)','rgba(251,191,36,0.8)','rgba(236,72,153,0.8)','rgba(20,184,166,0.8)','rgba(249,115,22,0.8)','rgba(107,114,128,0.8)','rgba(34,197,94,0.8)'],
+                        borderColor: '#fff', borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Sarabun', size: 12 }, padding: 15, usePointStyle: true, pointStyle: 'circle' } },
+                        tooltip: {
+                            callbacks: { label: c => `${c.label}: ${c.parsed.toLocaleString()} ครั้ง (${((c.parsed / total) * 100).toFixed(1)}%)` },
+                            titleFont: { family: 'Sarabun', size: 14 }, bodyFont: { family: 'Sarabun', size: 13 }
+                        }
+                    }
+                }
+            });
         }
 
         function createProvinceChart(data) {
-            const pc={};
-            data.forEach(r=>{ const p=r.Province_Name||'ไม่ระบุ'; pc[p]=(pc[p]||0)+1; });
-            const total=Object.values(pc).reduce((s,c)=>s+c,0);
-            const sp=Object.entries(pc).sort(([,a],[,b])=>b-a).slice(0,10);
-            document.getElementById('provinceTitle').textContent=`การกระจายตามจังหวัด (N= ${total})`;
-            const ctx=document.getElementById('provinceChart').getContext('2d');
-            if(chartInstances.province)chartInstances.province.destroy();
-            chartInstances.province=new Chart(ctx,{type:'bar',data:{labels:sp.map(([n])=>n),datasets:[{label:'จำนวนเหตุการณ์',data:sp.map(([,c])=>c),backgroundColor:'rgba(16,185,129,0.8)',borderColor:'rgba(16,185,129,1)',borderWidth:2,borderRadius:8,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{ const c=ctx.parsed.x; return `${ctx.label}: ${c.toLocaleString()} ครั้ง (${((c/total)*100).toFixed(1)}%)`;}},titleFont:{family:'Sarabun',size:14},bodyFont:{family:'Sarabun',size:13}}},scales:{x:{beginAtZero:true,ticks:{font:{family:'Sarabun',size:12},callback:v=>v.toLocaleString()},grid:{color:'rgba(0,0,0,0.1)'}},y:{ticks:{font:{family:'Sarabun',size:12}},grid:{display:false}}}}});
+            const pc = {};
+            data.forEach(r => { const p = r.Province_Name || 'ไม่ระบุ'; pc[p] = (pc[p] || 0) + 1; });
+            const total = Object.values(pc).reduce((s, c) => s + c, 0);
+            const sp = Object.entries(pc).sort(([, a], [, b]) => b - a).slice(0, 10);
+            document.getElementById('provinceTitle').textContent = `การกระจายตามจังหวัด (N= ${total})`;
+            const ctx = document.getElementById('provinceChart').getContext('2d');
+            if (chartInstances.province) chartInstances.province.destroy();
+            chartInstances.province = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sp.map(([n]) => n),
+                    datasets: [{ label: 'จำนวนเหตุการณ์', data: sp.map(([, c]) => c), backgroundColor: 'rgba(16,185,129,0.8)', borderColor: 'rgba(16,185,129,1)', borderWidth: 2, borderRadius: 8, borderSkipped: false }]
+                },
+                options: {
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: { label: c => { const v = c.parsed.x; return `${c.label}: ${v.toLocaleString()} ครั้ง (${((v / total) * 100).toFixed(1)}%)`; } },
+                            titleFont: { family: 'Sarabun', size: 14 }, bodyFont: { family: 'Sarabun', size: 13 }
+                        }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, ticks: { font: { family: 'Sarabun', size: 12 }, callback: v => v.toLocaleString() }, grid: { color: 'rgba(0,0,0,0.1)' } },
+                        y: { ticks: { font: { family: 'Sarabun', size: 12 } }, grid: { display: false } }
+                    }
+                }
+            });
         }
 
-        // ==========================================
-        // ส่วน Timeline Chart (เวอร์ชันเปรียบเทียบรายปี + เส้นประอนาคต)
-        // ==========================================
+        // ---------- Timeline (เปรียบเทียบรายปี + เส้นประอนาคต) ----------
         function createTimelineChart(data) {
             const yearMonthCounts = {};
             const years = new Set();
 
-            // 1. นำข้อมูลมาจัดหมวดหมู่ตามปีและเดือน
             data.forEach(r => {
                 if (!r.Date_Received) return;
                 const d = parseThaiDate(r.Date_Received);
                 if (!d || isNaN(d)) return;
-
-                const y = d.getFullYear() + 543; // แปลงเป็นปี พ.ศ.
-                const m = d.getMonth();          // 0 = ม.ค., 11 = ธ.ค.
-
+                const y = d.getFullYear() + 543, m = d.getMonth();
                 years.add(y);
-                if (!yearMonthCounts[y]) {
-                    yearMonthCounts[y] = Array(12).fill(0);
-                }
+                if (!yearMonthCounts[y]) yearMonthCounts[y] = Array(12).fill(0);
                 yearMonthCounts[y][m]++;
             });
 
-            // 2. เรียงลำดับปี และสร้างแกน X ให้เป็น 12 เดือนตายตัว
             const sortedYears = Array.from(years).sort((a, b) => a - b);
-            const mn = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            const colors = ['rgba(139, 92, 246, 1)','rgba(59, 130, 246, 1)','rgba(16, 185, 129, 1)','rgba(245, 101, 101, 1)','rgba(249, 115, 22, 1)','rgba(236, 72, 153, 1)','rgba(20, 184, 166, 1)'];
 
-            // 3. กำหนดชุดสีสำหรับแต่ละปี
-            const colors = [
-                'rgba(139, 92, 246, 1)',  // Purple
-                'rgba(59, 130, 246, 1)',  // Blue
-                'rgba(16, 185, 129, 1)',  // Emerald
-                'rgba(245, 101, 101, 1)', // Red
-                'rgba(249, 115, 22, 1)',  // Orange
-                'rgba(236, 72, 153, 1)',  // Pink
-                'rgba(20, 184, 166, 1)'   // Teal
-            ];
-
-            // --- คำนวณวันเดือนปีปัจจุบัน สำหรับเช็กเดือนในอนาคต ---
             const now = new Date();
             const currentYear = now.getFullYear() + 543;
             const currentMonth = now.getMonth();
+            const isFuture = (year, m) => year > currentYear || (year === currentYear && m > currentMonth);
 
-            // 4. สร้าง Dataset
             const datasets = sortedYears.map((year, index) => {
                 const color = colors[index % colors.length];
                 return {
@@ -836,272 +938,384 @@
                     data: yearMonthCounts[year],
                     borderColor: color,
                     backgroundColor: color.replace('1)', '0.1)'),
-                    borderWidth: 3,
-                    fill: false,
-                    tension: 0.4,
-                    // ปรับสีจุด: ถ้าเป็นเดือนอนาคต ให้สีจุดจางลง
-                    pointBackgroundColor: ctx => {
-                        const mIndex = ctx.dataIndex;
-                        if (year > currentYear || (year === currentYear && mIndex > currentMonth)) {
-                            return color.replace('1)', '0.2)');
-                        }
-                        return color;
-                    },
-                    pointBorderColor: ctx => {
-                        const mIndex = ctx.dataIndex;
-                        if (year > currentYear || (year === currentYear && mIndex > currentMonth)) {
-                            return color.replace('1)', '0.4)');
-                        }
-                        return '#fff';
-                    },
-                    pointBorderWidth: 2,
-                    pointRadius: 4,
-                    pointHoverRadius: 6,
-                    spanGaps: true,
-                    customYear: year, // ตัวแปรซ่อนไว้ใช้ดึงค่าปีใน segment
-                    
-                    // --- ลอจิกวาดเส้นประ (Segment) ---
+                    borderWidth: 3, fill: false, tension: 0.4,
+                    pointBackgroundColor: c => isFuture(year, c.dataIndex) ? color.replace('1)', '0.2)') : color,
+                    pointBorderColor: c => isFuture(year, c.dataIndex) ? color.replace('1)', '0.4)') : '#fff',
+                    pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 6, spanGaps: true,
                     segment: {
-                        borderDash: ctx => {
-                            const dsYear = ctx.chart.data.datasets[ctx.datasetIndex].customYear;
-                            const p1Month = ctx.p1DataIndex; 
-                            
-                            if (dsYear > currentYear || (dsYear === currentYear && p1Month > currentMonth)) {
-                                return [5, 5]; 
-                            }
-                            return undefined; 
-                        },
-                        borderColor: ctx => {
-                            const dsYear = ctx.chart.data.datasets[ctx.datasetIndex].customYear;
-                            const p1Month = ctx.p1DataIndex;
-                            
-                            if (dsYear > currentYear || (dsYear === currentYear && p1Month > currentMonth)) {
-                                return color.replace('1)', '0.4)');
-                            }
-                            return color;
-                        }
+                        borderDash: c => isFuture(year, c.p1DataIndex) ? [5, 5] : undefined,
+                        borderColor: c => isFuture(year, c.p1DataIndex) ? color.replace('1)', '0.4)') : color
                     }
                 };
             });
 
             document.getElementById('timelineTitle').textContent = `แนวโน้มเหตุการณ์ตามเวลา (เปรียบเทียบรายปี N= ${data.length})`;
-
             const ctx = document.getElementById('timelineChart').getContext('2d');
             if (chartInstances.timeline) chartInstances.timeline.destroy();
 
-            // 5. เรนเดอร์กราฟ
             chartInstances.timeline = new Chart(ctx, {
                 type: 'line',
-                data: {
-                    labels: mn,
-                    datasets: datasets
-                },
+                data: { labels: MONTHS_SHORT, datasets },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
+                    responsive: true, maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: {
-                            display: true,
-                            position: 'top',
-                            labels: {
-                                font: { family: 'Sarabun', size: 12 },
-                                usePointStyle: true,
-                                boxWidth: 8
-                            }
-                        },
-                        tooltip: {
-                            mode: 'index',
-                            intersect: false,
-                            titleFont: { family: 'Sarabun', size: 14 },
-                            bodyFont: { family: 'Sarabun', size: 13 }
-                        }
+                        legend: { display: true, position: 'top', labels: { font: { family: 'Sarabun', size: 12 }, usePointStyle: true, boxWidth: 8 } },
+                        tooltip: { mode: 'index', intersect: false, titleFont: { family: 'Sarabun', size: 14 }, bodyFont: { family: 'Sarabun', size: 13 } }
                     },
                     scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { font: { family: 'Sarabun', size: 12 }, stepSize: 1, callback: v => Number.isInteger(v) ? v : '' },
-                            grid: { color: 'rgba(0,0,0,0.1)' }
-                        },
-                        x: {
-                            ticks: { font: { family: 'Sarabun', size: 12 } },
-                            grid: { color: 'rgba(0,0,0,0.05)' }
-                        }
-                    },
-                    interaction: {
-                        mode: 'index',
-                        intersect: false,
+                        y: { beginAtZero: true, ticks: { font: { family: 'Sarabun', size: 12 }, stepSize: 1, callback: v => Number.isInteger(v) ? v : '' }, grid: { color: 'rgba(0,0,0,0.1)' } },
+                        x: { ticks: { font: { family: 'Sarabun', size: 12 } }, grid: { color: 'rgba(0,0,0,0.05)' } }
                     }
                 }
             });
         }
-        // ==========================================
 
+        // ---------- Weekly ----------
         function getWeekStart(d) {
-    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); // ถอยกลับไปวันจันทร์
-    return x;
-}
-function getISOWeek(d) {
-    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-    t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
-    const ys = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-    return { year: t.getUTCFullYear(), week: Math.ceil(((t - ys) / 86400000 + 1) / 7) };
-}
-
-function createWeeklyChart(data) {
-    const mode = document.getElementById('weeklyMode').value;
-    const mn = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-    const fontOpt = { family: 'Sarabun', size: 12 };
-    const dates = data.map(r => parseThaiDate(r.Date_Received)).filter(d => d && !isNaN(d));
-
-    document.getElementById('weeklyTitle').textContent = `แนวโน้มเหตุการณ์รายสัปดาห์ (N= ${dates.length.toLocaleString()})`;
-    if (chartInstances.weekly) chartInstances.weekly.destroy();
-    if (!dates.length) return;
-
-    let labels, datasets, tooltipTitle;
-
-    if (mode === 'continuous') {
-        // นับตามสัปดาห์
-        const counts = {};
-        dates.forEach(d => { const k = getWeekStart(d).getTime(); counts[k] = (counts[k] || 0) + 1; });
-        const keys = Object.keys(counts).map(Number);
-        const start = new Date(Math.min(...keys)), end = new Date(Math.max(...keys));
-
-        // เติมสัปดาห์ที่ไม่มีเหตุการณ์ให้เป็น 0
-        const weeks = [];
-        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 7)) weeks.push(new Date(d));
-        const values = weeks.map(w => counts[w.getTime()] || 0);
-
-        // ค่าเฉลี่ยเคลื่อนที่ 4 สัปดาห์
-        const ma = values.map((_, i) => {
-            if (i < 3) return null;
-            return +((values[i] + values[i-1] + values[i-2] + values[i-3]) / 4).toFixed(2);
-        });
-
-        labels = weeks.map(w => `${w.getDate()} ${mn[w.getMonth()]} ${String(w.getFullYear() + 543).slice(-2)}`);
-        tooltipTitle = items => {
-            const s = weeks[items[0].dataIndex], e = new Date(s); e.setDate(e.getDate() + 6);
-            return `สัปดาห์ ${s.getDate()} ${mn[s.getMonth()]} ${s.getFullYear()+543} – ${e.getDate()} ${mn[e.getMonth()]} ${e.getFullYear()+543}`;
-        };
-        datasets = [
-            { label: 'จำนวนเหตุการณ์/สัปดาห์', data: values, borderColor: 'rgba(14,165,233,1)',
-              backgroundColor: 'rgba(14,165,233,0.15)', fill: true, tension: 0.3, borderWidth: 2,
-              pointRadius: weeks.length > 60 ? 0 : 3, pointHoverRadius: 5 },
-            { label: 'ค่าเฉลี่ยเคลื่อนที่ 4 สัปดาห์', data: ma, borderColor: 'rgba(239,68,68,1)',
-              borderDash: [6, 4], borderWidth: 2, fill: false, tension: 0.3, pointRadius: 0 }
-        ];
-    } else {
-        // เปรียบเทียบรายปี แกน X = สัปดาห์ที่ 1–53
-        const byYear = {};
-        dates.forEach(d => {
-            const { year, week } = getISOWeek(d);
-            const by = year + 543;
-            if (!byYear[by]) byYear[by] = Array(53).fill(0);
-            byYear[by][week - 1]++;
-        });
-        const colors = ['139,92,246','59,130,246','16,185,129','245,101,101','249,115,22','236,72,153','20,184,166'];
-        labels = Array.from({ length: 53 }, (_, i) => `W${i + 1}`);
-        tooltipTitle = items => `สัปดาห์ที่ ${items[0].dataIndex + 1}`;
-        datasets = Object.keys(byYear).sort().map((y, i) => ({
-            label: `ปี พ.ศ. ${y}`, data: byYear[y],
-            borderColor: `rgba(${colors[i % colors.length]},1)`, backgroundColor: `rgba(${colors[i % colors.length]},0.1)`,
-            borderWidth: 2, tension: 0.3, fill: false, pointRadius: 2, pointHoverRadius: 5
-        }));
-    }
-
-    chartInstances.weekly = new Chart(document.getElementById('weeklyChart').getContext('2d'), {
-        type: 'line',
-        data: { labels, datasets },
-        options: {
-            responsive: true, maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-                legend: { position: 'top', labels: { font: fontOpt, usePointStyle: true, boxWidth: 8 } },
-                tooltip: { callbacks: { title: tooltipTitle },
-                           titleFont: { family: 'Sarabun', size: 14 }, bodyFont: { family: 'Sarabun', size: 13 } }
-            },
-            scales: {
-                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.1)' },
-                     ticks: { font: fontOpt, stepSize: 1, callback: v => Number.isInteger(v) ? v : '' } },
-                x: { grid: { color: 'rgba(0,0,0,0.05)' },
-                     ticks: { font: fontOpt, maxRotation: 60, autoSkip: true, maxTicksLimit: mode === 'continuous' ? 26 : 27 } }
-            }
+            const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); // ถอยกลับไปวันจันทร์
+            return x;
         }
-    });
-}
+        function getISOWeek(d) {
+            const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+            t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+            const ys = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+            return { year: t.getUTCFullYear(), week: Math.ceil(((t - ys) / 86400000 + 1) / 7) };
+        }
 
-document.getElementById('weeklyMode').addEventListener('change', () => createWeeklyChart(currentData));
+        function createWeeklyChart(data) {
+            const mode = document.getElementById('weeklyMode').value;
+            const mn = MONTHS_SHORT;
+            const fontOpt = { family: 'Sarabun', size: 12 };
+            const dates = data.map(r => parseThaiDate(r.Date_Received)).filter(d => d && !isNaN(d));
 
+            document.getElementById('weeklyTitle').textContent = `แนวโน้มเหตุการณ์รายสัปดาห์ (N= ${dates.length.toLocaleString()})`;
+            if (chartInstances.weekly) chartInstances.weekly.destroy();
+            if (!dates.length) return;
+
+            let labels, datasets, tooltipTitle;
+
+            if (mode === 'continuous') {
+                const counts = {};
+                dates.forEach(d => { const k = getWeekStart(d).getTime(); counts[k] = (counts[k] || 0) + 1; });
+                const keys = Object.keys(counts).map(Number);
+                const start = new Date(Math.min(...keys)), end = new Date(Math.max(...keys));
+
+                const weeks = [];
+                for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 7)) weeks.push(new Date(d));
+                const values = weeks.map(w => counts[w.getTime()] || 0);
+
+                const ma = values.map((_, i) => i < 3 ? null : +((values[i] + values[i - 1] + values[i - 2] + values[i - 3]) / 4).toFixed(2));
+
+                labels = weeks.map(w => `${w.getDate()} ${mn[w.getMonth()]} ${String(w.getFullYear() + 543).slice(-2)}`);
+                tooltipTitle = items => {
+                    const s = weeks[items[0].dataIndex], e = new Date(s); e.setDate(e.getDate() + 6);
+                    return `สัปดาห์ ${s.getDate()} ${mn[s.getMonth()]} ${s.getFullYear() + 543} – ${e.getDate()} ${mn[e.getMonth()]} ${e.getFullYear() + 543}`;
+                };
+                datasets = [
+                    { label: 'จำนวนเหตุการณ์/สัปดาห์', data: values, borderColor: 'rgba(14,165,233,1)', backgroundColor: 'rgba(14,165,233,0.15)', fill: true, tension: 0.3, borderWidth: 2, pointRadius: weeks.length > 60 ? 0 : 3, pointHoverRadius: 5 },
+                    { label: 'ค่าเฉลี่ยเคลื่อนที่ 4 สัปดาห์', data: ma, borderColor: 'rgba(239,68,68,1)', borderDash: [6, 4], borderWidth: 2, fill: false, tension: 0.3, pointRadius: 0 }
+                ];
+            } else {
+                const byYear = {};
+                dates.forEach(d => {
+                    const { year, week } = getISOWeek(d);
+                    const by = year + 543;
+                    if (!byYear[by]) byYear[by] = Array(53).fill(0);
+                    byYear[by][week - 1]++;
+                });
+                const colors = ['139,92,246','59,130,246','16,185,129','245,101,101','249,115,22','236,72,153','20,184,166'];
+                labels = Array.from({ length: 53 }, (_, i) => `W${i + 1}`);
+                tooltipTitle = items => `สัปดาห์ที่ ${items[0].dataIndex + 1}`;
+                datasets = Object.keys(byYear).sort().map((y, i) => ({
+                    label: `ปี พ.ศ. ${y}`, data: byYear[y],
+                    borderColor: `rgba(${colors[i % colors.length]},1)`, backgroundColor: `rgba(${colors[i % colors.length]},0.1)`,
+                    borderWidth: 2, tension: 0.3, fill: false, pointRadius: 2, pointHoverRadius: 5
+                }));
+            }
+
+            chartInstances.weekly = new Chart(document.getElementById('weeklyChart').getContext('2d'), {
+                type: 'line',
+                data: { labels, datasets },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', labels: { font: fontOpt, usePointStyle: true, boxWidth: 8 } },
+                        tooltip: { callbacks: { title: tooltipTitle }, titleFont: { family: 'Sarabun', size: 14 }, bodyFont: { family: 'Sarabun', size: 13 } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.1)' }, ticks: { font: fontOpt, stepSize: 1, callback: v => Number.isInteger(v) ? v : '' } },
+                        x: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: fontOpt, maxRotation: 60, autoSkip: true, maxTicksLimit: mode === 'continuous' ? 26 : 27 } }
+                    }
+                }
+            });
+        }
+
+        document.getElementById('weeklyMode').addEventListener('change', () => createWeeklyChart(currentData));
+
+        // ---------- Priority / Sensitivity / Status ----------
         function createPriorityChart(data) {
-            const pc={};
-            data.forEach(r=>{ const p=r.Priority||'ไม่ระบุ'; pc[p]=(pc[p]||0)+1; });
-            const total=Object.values(pc).reduce((s,c)=>s+c,0);
-            const sp=Object.entries(pc).sort(([,a],[,b])=>b-a);
-            const cm={'เข้าเกณฑ์ตรวจสอบข่าว แต่ไม่เข้าเกณฑ์ DCIR':'rgba(34,197,94,0.8)','ไม่เข้าเกณฑ์ตรวจสอบข่าวของ SAT':'rgba(59,130,246,0.8)','เข้าเกณฑ์ตรวจสอบข่าว และ เข้าเกณฑ์ DCIR':'rgba(239,68,68,0.8)','ไม่ระบุ':'rgba(156,163,175,0.8)'};
-            const ctx=document.getElementById('priorityChart').getContext('2d');
-            if(chartInstances.priority)chartInstances.priority.destroy();
-            chartInstances.priority=new Chart(ctx,{type:'bar',data:{labels:sp.map(()=>'●'),datasets:[{label:'จำนวนเหตุการณ์',data:sp.map(([,c])=>c),backgroundColor:sp.map(([n])=>cm[n]||'rgba(156,163,175,0.8)'),borderColor:sp.map(([n])=>(cm[n]||'rgba(156,163,175,0.8)').replace('0.8','1')),borderWidth:2,borderRadius:8,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{generateLabels:()=>sp.map(([n],i)=>({text:n,fillStyle:cm[n]||'rgba(156,163,175,0.8)',strokeStyle:(cm[n]||'rgba(156,163,175,0.8)').replace('0.8','1'),lineWidth:2,pointStyle:'rect',hidden:false,index:i})),font:{family:'Sarabun',size:11},padding:10,usePointStyle:true}},tooltip:{callbacks:{title:ctx=>sp[ctx[0].dataIndex][0],label:ctx=>{ const c=ctx.parsed.y; return `จำนวน: ${c.toLocaleString()} ครั้ง (${((c/total)*100).toFixed(1)}%)`;}},titleFont:{family:'Sarabun',size:14},bodyFont:{family:'Sarabun',size:13}}},scales:{y:{beginAtZero:true,ticks:{font:{family:'Sarabun',size:12},callback:v=>v.toLocaleString()},grid:{color:'rgba(0,0,0,0.1)'}},x:{ticks:{font:{family:'Sarabun',size:16,weight:'bold'},color:ctx=>(cm[sp[ctx.index][0]]||'rgba(156,163,175,0.8)').replace('0.8','1')},grid:{display:false}}}}});
+            const pc = {};
+            data.forEach(r => { const p = r.Priority || 'ไม่ระบุ'; pc[p] = (pc[p] || 0) + 1; });
+            const total = Object.values(pc).reduce((s, c) => s + c, 0);
+            const sp = Object.entries(pc).sort(([, a], [, b]) => b - a);
+            const cm = {
+                [PRIORITY_SME]: 'rgba(34,197,94,0.8)',
+                'ไม่เข้าเกณฑ์ตรวจสอบข่าวของ SAT': 'rgba(59,130,246,0.8)',
+                [PRIORITY_DCIR]: 'rgba(239,68,68,0.8)',
+                'ไม่ระบุ': 'rgba(156,163,175,0.8)'
+            };
+            const colorOf = n => cm[n] || 'rgba(156,163,175,0.8)';
+            const solid = n => colorOf(n).replace('0.8', '1');
+            const ctx = document.getElementById('priorityChart').getContext('2d');
+            if (chartInstances.priority) chartInstances.priority.destroy();
+            chartInstances.priority = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sp.map(() => '●'),
+                    datasets: [{ label: 'จำนวนเหตุการณ์', data: sp.map(([, c]) => c), backgroundColor: sp.map(([n]) => colorOf(n)), borderColor: sp.map(([n]) => solid(n)), borderWidth: 2, borderRadius: 8, borderSkipped: false }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true, position: 'bottom',
+                            labels: {
+                                generateLabels: () => sp.map(([n], i) => ({ text: n, fillStyle: colorOf(n), strokeStyle: solid(n), lineWidth: 2, pointStyle: 'rect', hidden: false, index: i })),
+                                font: { family: 'Sarabun', size: 11 }, padding: 10, usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: c => sp[c[0].dataIndex][0],
+                                label: c => { const v = c.parsed.y; return `จำนวน: ${v.toLocaleString()} ครั้ง (${((v / total) * 100).toFixed(1)}%)`; }
+                            },
+                            titleFont: { family: 'Sarabun', size: 14 }, bodyFont: { family: 'Sarabun', size: 13 }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { font: { family: 'Sarabun', size: 12 }, callback: v => v.toLocaleString() }, grid: { color: 'rgba(0,0,0,0.1)' } },
+                        x: { ticks: { font: { family: 'Sarabun', size: 16, weight: 'bold' }, color: c => solid(sp[c.index][0]) }, grid: { display: false } }
+                    }
+                }
+            });
         }
 
         function createSensitivityCharts(data) {
-            const N=data.length; if(!N)return;
-            let dc=0,sm=0;
-            data.forEach(r=>{ const p=r.Priority; if(p==='เข้าเกณฑ์ตรวจสอบข่าว และ เข้าเกณฑ์ DCIR')dc++; if(p==='เข้าเกณฑ์ตรวจสอบข่าว แต่ไม่เข้าเกณฑ์ DCIR')sm++; });
-            const sd=((dc/N)*100).toFixed(1), ss=((sm/N)*100).toFixed(1);
-            document.getElementById('sensitivityDCIRValue').textContent=`${sd}%`;
-            document.getElementById('sensitivitySMEsValue').textContent=`${ss}%`;
-            const gc=(pct,color)=>({type:'doughnut',data:{labels:['S','R'],datasets:[{data:[pct,100-pct],backgroundColor:[color,'#e5e7eb'],borderWidth:0,cutout:'75%',circumference:180,rotation:270}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}}}});
-            const ctxD=document.getElementById('sensitivityDCIRChart').getContext('2d'); if(chartInstances.sensDCIR)chartInstances.sensDCIR.destroy(); chartInstances.sensDCIR=new Chart(ctxD,gc(sd,'#EF4444'));
-            const ctxS=document.getElementById('sensitivitySMEsChart').getContext('2d'); if(chartInstances.sensSMEs)chartInstances.sensSMEs.destroy(); chartInstances.sensSMEs=new Chart(ctxS,gc(ss,'#10B981'));
+            const N = data.length;
+            let dc = 0, sm = 0;
+            data.forEach(r => { if (r.Priority === PRIORITY_DCIR) dc++; if (r.Priority === PRIORITY_SME) sm++; });
+            const sd = N ? (dc / N) * 100 : 0, ss = N ? (sm / N) * 100 : 0;
+            document.getElementById('sensitivityDCIRValue').textContent = `${sd.toFixed(1)}%`;
+            document.getElementById('sensitivitySMEsValue').textContent = `${ss.toFixed(1)}%`;
+            const gc = (pct, color) => ({
+                type: 'doughnut',
+                data: { labels: ['S', 'R'], datasets: [{ data: [pct, 100 - pct], backgroundColor: [color, '#e5e7eb'], borderWidth: 0, cutout: '75%', circumference: 180, rotation: 270 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+            });
+            if (chartInstances.sensDCIR) chartInstances.sensDCIR.destroy();
+            chartInstances.sensDCIR = new Chart(document.getElementById('sensitivityDCIRChart').getContext('2d'), gc(sd, '#EF4444'));
+            if (chartInstances.sensSMEs) chartInstances.sensSMEs.destroy();
+            chartInstances.sensSMEs = new Chart(document.getElementById('sensitivitySMEsChart').getContext('2d'), gc(ss, '#10B981'));
         }
 
         function createStatusChart(data) {
-            const sc={};
-            data.forEach(r=>{ const s=r.Status||'ไม่ระบุ'; sc[s]=(sc[s]||0)+1; });
-            const total=Object.values(sc).reduce((s,c)=>s+c,0);
-            const ss=Object.entries(sc).sort(([,a],[,b])=>b-a);
-            document.getElementById('statusTitle').textContent=`สถานะการติดตาม (N= ${total})`;
-            const cols=['rgba(20,184,166,0.8)','rgba(251,191,36,0.8)','rgba(239,68,68,0.8)','rgba(139,92,246,0.8)','rgba(156,163,175,0.8)'];
-            const bord=cols.map(c=>c.replace('0.8','1'));
-            const ctx=document.getElementById('statusChart').getContext('2d');
-            if(chartInstances.status)chartInstances.status.destroy();
-            chartInstances.status=new Chart(ctx,{type:'bar',data:{labels:ss.map(([n])=>n),datasets:[{label:'จำนวนเหตุการณ์',data:ss.map(([,c])=>c),backgroundColor:cols,borderColor:bord,borderWidth:2,borderRadius:8,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{ const c=ctx.parsed.y; return `${ctx.label}: ${c.toLocaleString()} ครั้ง (${((c/total)*100).toFixed(1)}%)`;}},titleFont:{family:'Sarabun',size:14},bodyFont:{family:'Sarabun',size:13}}},scales:{y:{beginAtZero:true,ticks:{font:{family:'Sarabun',size:12},callback:v=>v.toLocaleString()},grid:{color:'rgba(0,0,0,0.1)'}},x:{ticks:{font:{family:'Sarabun',size:12},maxRotation:45},grid:{display:false}}}}});
+            const sc = {};
+            data.forEach(r => { const s = r.Status || 'ไม่ระบุ'; sc[s] = (sc[s] || 0) + 1; });
+            const total = Object.values(sc).reduce((s, c) => s + c, 0);
+            const ss = Object.entries(sc).sort(([, a], [, b]) => b - a);
+            document.getElementById('statusTitle').textContent = `สถานะการติดตาม (N= ${total})`;
+            const cols = ['rgba(20,184,166,0.8)','rgba(251,191,36,0.8)','rgba(239,68,68,0.8)','rgba(139,92,246,0.8)','rgba(156,163,175,0.8)'];
+            const bg = ss.map((_, i) => cols[i % cols.length]);
+            const bd = bg.map(c => c.replace('0.8', '1'));
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            if (chartInstances.status) chartInstances.status.destroy();
+            chartInstances.status = new Chart(ctx, {
+                type: 'bar',
+                data: { labels: ss.map(([n]) => n), datasets: [{ label: 'จำนวนเหตุการณ์', data: ss.map(([, c]) => c), backgroundColor: bg, borderColor: bd, borderWidth: 2, borderRadius: 8, borderSkipped: false }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: { label: c => { const v = c.parsed.y; return `${c.label}: ${v.toLocaleString()} ครั้ง (${((v / total) * 100).toFixed(1)}%)`; } },
+                            titleFont: { family: 'Sarabun', size: 14 }, bodyFont: { family: 'Sarabun', size: 13 }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { font: { family: 'Sarabun', size: 12 }, callback: v => v.toLocaleString() }, grid: { color: 'rgba(0,0,0,0.1)' } },
+                        x: { ticks: { font: { family: 'Sarabun', size: 12 }, maxRotation: 45 }, grid: { display: false } }
+                    }
+                }
+            });
         }
 
         function createDataTable(data) {
-            const header=document.getElementById('tableHeader'), body=document.getElementById('tableBody');
-            header.innerHTML=''; body.innerHTML='';
-            if(!data.length)return;
-            const cols=Object.keys(data[0]);
-            cols.forEach(c=>{ const th=document.createElement('th'); th.className='px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b'; th.textContent=c; header.appendChild(th); });
-            data.slice(-10).reverse().forEach((row,i)=>{ const tr=document.createElement('tr'); tr.className=i%2===0?'bg-white':'bg-gray-50'; cols.forEach(c=>{ const td=document.createElement('td'); td.className='px-4 py-3 text-sm text-gray-900 border-b'; td.textContent=row[c]||'-'; tr.appendChild(td); }); body.appendChild(tr); });
-            if(data.length>10){ const tr=document.createElement('tr'), td=document.createElement('td'); td.colSpan=cols.length; td.className='px-4 py-3 text-center text-sm text-gray-500 italic'; td.textContent=`แสดง 10 รายการล่าสุดจากทั้งหมด ${data.length} แถว`; tr.appendChild(td); body.appendChild(tr); }
+            const header = document.getElementById('tableHeader'), body = document.getElementById('tableBody');
+            header.innerHTML = ''; body.innerHTML = '';
+            if (!data.length) return;
+            const cols = Object.keys(data[0]);
+            cols.forEach(c => {
+                const th = document.createElement('th');
+                th.className = 'px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b';
+                th.textContent = c; header.appendChild(th);
+            });
+            data.slice(-10).reverse().forEach((row, i) => {
+                const tr = document.createElement('tr');
+                tr.className = i % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+                cols.forEach(c => {
+                    const td = document.createElement('td');
+                    td.className = 'px-4 py-3 text-sm text-gray-900 border-b';
+                    const v = row[c];
+                    td.textContent = (v === undefined || v === null || v === '') ? '-' : v;   // แสดง 0 ได้ถูกต้อง
+                    tr.appendChild(td);
+                });
+                body.appendChild(tr);
+            });
+            if (data.length > 10) {
+                const tr = document.createElement('tr'), td = document.createElement('td');
+                td.colSpan = cols.length;
+                td.className = 'px-4 py-3 text-center text-sm text-gray-500 italic';
+                td.textContent = `แสดง 10 รายการล่าสุดจากทั้งหมด ${data.length} แถว`;
+                tr.appendChild(td); body.appendChild(tr);
+            }
         }
     </script>
 
-    <footer class="mt-12 py-6 text-center text-sm text-gray-500">
-        <hr class="mb-6 border-gray-200">
-        <p class="font-semibold text-gray-700">&copy; 2026 Situation Awareness Team (SAT), ODPC4.</p>
-        <p class="mt-1">All rights reserved. | Developed by SAT ODPC 4 Saraburi</p>
-    </footer>
-
+    <!-- ===================== EXPORT / TOOLBAR SCRIPT ===================== -->
     <script>
-(function(){
-  function ensureXLSX(cb){if(window.XLSX&&XLSX.utils&&XLSX.writeFile){cb();return;}var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=cb;document.head.appendChild(s);}
-  function titleOf(canvas){let t=canvas.getAttribute('data-title')||canvas.getAttribute('aria-label')||'';const card=canvas.closest('.bg-white');const h=card&&card.querySelector('h1,h2,h3,.text-2xl,.text-xl,.text-lg');if(h&&h.textContent)t=h.textContent.trim();return t||(canvas.id||'Chart');}
-  function composeWithTitle(canvas,t){const dpr=window.devicePixelRatio||1,pad=12,tp=18,ta=Math.round((tp+pad*2)*dpr);const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height+ta;const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);c.fillStyle='#111827';c.font=`${Math.round(tp*dpr)}px system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif`;c.textBaseline='top';c.textAlign='left';c.fillText(t,Math.round(pad*dpr),Math.round(pad*dpr));c.drawImage(canvas,0,ta);return out;}
-  function downloadPNGWithTitle(canvas,fname){const out=composeWithTitle(canvas,titleOf(canvas));const a=document.createElement('a');a.href=out.toDataURL('image/png');a.download=fname||((canvas.id||'chart')+'.png');document.body.appendChild(a);a.click();document.body.removeChild(a);}
-  async function copyPNGWithTitle(canvas){try{if(!navigator.clipboard||typeof ClipboardItem==='undefined')throw new Error();const out=composeWithTitle(canvas,titleOf(canvas));const blob=await new Promise(r=>out.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);alert('คัดลอกภาพกราฟ (รวมชื่อ) แล้ว ✅');}catch(e){downloadPNGWithTitle(canvas,(canvas.id||'chart')+'.png');}}
-  function addChartToolbar(id){const cv=document.getElementById(id);if(!cv)return;const card=cv.closest('.bg-white.rounded-xl.card-shadow')||cv.closest('.bg-white')||cv.parentElement;if(!card)return;if(card.querySelector('[data-sun-toolbar="'+id+'"]'))return;const header=card.querySelector('.flex.items-center.mb-6,.flex.items-center.justify-between');const bar=document.createElement('div');bar.className='ml-auto flex items-center gap-2';bar.setAttribute('data-sun-toolbar',id);const b1=document.createElement('button');b1.type='button';b1.className='px-3 py-1.5 text-xs rounded-lg bg-gray-100 hover:bg-gray-200';b1.textContent='คัดลอกกราฟ';b1.addEventListener('click',()=>copyPNGWithTitle(cv));const b2=document.createElement('button');b2.type='button';b2.className='px-3 py-1.5 text-xs rounded-lg bg-gray-100 hover:bg-gray-200';b2.textContent='ดาวน์โหลด PNG';b2.addEventListener('click',()=>downloadPNGWithTitle(cv,id+'.png'));bar.appendChild(b1);bar.appendChild(b2);if (header) header.appendChild(bar);}
-  function injectChartToolbars(){['timelineChart','eventGroupPieChart','provinceChart','priorityChart','statusChart'].forEach(addChartToolbar);}
-  function exportTableToExcel(tbl,filename){ensureXLSX(function(){try{const wb=XLSX.utils.table_to_book(tbl,{sheet:'Table'});XLSX.writeFile(wb,filename||'table.xlsx');}catch(e){alert('ไม่สามารถส่งออก Excel ได้');}});}
-  function exportCurrentDataToExcel(filename){ensureXLSX(function(){try{if(!Array.isArray(window.currentData)||!window.currentData.length){alert('ไม่มีข้อมูล');return;}const ws=XLSX.utils.json_to_sheet(window.currentData);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Data');XLSX.writeFile(wb,filename||'dashboard_data.xlsx');}catch(e){alert('ไม่สามารถส่งออก Excel ได้');}});}
-  function insertMainTableButtons(){const header=document.querySelector('#dataTableSection .flex.items-center.justify-between');const tbl=document.getElementById('dataTable');if(!header||!tbl)return;if(header.querySelector('[data-sun-mainexcel]'))return;const box=document.createElement('div');box.className='flex items-center gap-2';box.setAttribute('data-sun-mainexcel','1');const x1=document.createElement('button');x1.type='button';x1.className='px-3 py-1.5 text-sm rounded-lg bg-gray-100 hover:bg-gray-200';x1.textContent='ดาวน์โหลดตาราง (Excel)';x1.addEventListener('click',()=>exportTableToExcel(tbl,'table_display.xlsx'));const x2=document.createElement('button');x2.type='button';x2.className='px-3 py-1.5 text-sm rounded-lg bg-emerald-100 hover:bg-emerald-200';x2.textContent='ดาวน์โหลดข้อมูลทั้งหมด (Excel)';x2.addEventListener('click',()=>exportCurrentDataToExcel('dashboard_data.xlsx'));box.appendChild(x1);box.appendChild(x2);header.appendChild(box);}
-  function insertEventListExcelButton(){const tbl=document.getElementById('eventListTable');if(!tbl)return;const card=tbl.closest('.bg-white')||tbl.parentElement;if(!card)return;let header=card.querySelector('.flex.items-center.justify-between');if(!header){header=document.createElement('div');header.className='flex items-center justify-between mb-4';card.insertBefore(header,card.firstChild);}if(header.querySelector('[data-sun-eventexcel]'))return;const box=document.createElement('div');box.className='flex items-center gap-2';box.setAttribute('data-sun-eventexcel','1');const btn=document.createElement('button');btn.type='button';btn.className='px-3 py-1.5 text-sm rounded-lg bg-gray-100 hover:bg-gray-200';btn.textContent='ดาวน์โหลดตาราง (Excel)';btn.addEventListener('click',()=>exportTableToExcel(tbl,'event_list.xlsx'));box.appendChild(btn);header.appendChild(box);}
-  function removeCSVButtons(){document.querySelectorAll('button').forEach(b=>{if((b.textContent||'').toLowerCase().includes('csv'))b.remove();});}
-  function boot(){removeCSVButtons();injectChartToolbars();insertMainTableButtons();insertEventListExcelButton();}
-  document.addEventListener('DOMContentLoaded',boot);
-})();
+    (function () {
+        function ensureXLSX(cb) {
+            if (window.XLSX && XLSX.utils && XLSX.writeFile) { cb(); return; }
+            var s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+            s.onload = cb; document.head.appendChild(s);
+        }
+
+        function titleOf(canvas) {
+            let t = canvas.getAttribute('data-title') || canvas.getAttribute('aria-label') || '';
+            const card = canvas.closest('.bg-white');
+            const h = card && card.querySelector('h1,h2,h3,.text-2xl,.text-xl,.text-lg');
+            if (h && h.textContent) t = h.textContent.trim();
+            return t || (canvas.id || 'Chart');
+        }
+
+        function composeWithTitle(canvas, t) {
+            const dpr = window.devicePixelRatio || 1, pad = 12, tp = 18, ta = Math.round((tp + pad * 2) * dpr);
+            const out = document.createElement('canvas');
+            out.width = canvas.width; out.height = canvas.height + ta;
+            const c = out.getContext('2d');
+            c.fillStyle = '#fff'; c.fillRect(0, 0, out.width, out.height);
+            c.fillStyle = '#111827';
+            c.font = `${Math.round(tp * dpr)}px Sarabun,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif`;
+            c.textBaseline = 'top'; c.textAlign = 'left';
+            c.fillText(t, Math.round(pad * dpr), Math.round(pad * dpr));
+            c.drawImage(canvas, 0, ta);
+            return out;
+        }
+
+        function downloadPNGWithTitle(canvas, fname) {
+            const out = composeWithTitle(canvas, titleOf(canvas));
+            const a = document.createElement('a');
+            a.href = out.toDataURL('image/png');
+            a.download = fname || ((canvas.id || 'chart') + '.png');
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }
+
+        async function copyPNGWithTitle(canvas) {
+            try {
+                if (!navigator.clipboard || typeof ClipboardItem === 'undefined') throw new Error();
+                const out = composeWithTitle(canvas, titleOf(canvas));
+                const blob = await new Promise(r => out.toBlob(r, 'image/png'));
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                alert('คัดลอกภาพกราฟ (รวมชื่อ) แล้ว ✅');
+            } catch (e) {
+                downloadPNGWithTitle(canvas, (canvas.id || 'chart') + '.png');
+            }
+        }
+
+        function addChartToolbar(id) {
+            const cv = document.getElementById(id); if (!cv) return;
+            const card = cv.closest('.bg-white.rounded-xl.card-shadow') || cv.closest('.bg-white') || cv.parentElement;
+            if (!card || card.querySelector('[data-sun-toolbar="' + id + '"]')) return;
+            const header = card.querySelector('.flex.items-center.mb-6,.flex.items-center.justify-between');
+            if (!header) return;
+            const bar = document.createElement('div');
+            bar.className = 'ml-auto flex items-center gap-2';
+            bar.setAttribute('data-sun-toolbar', id);
+            const b1 = document.createElement('button');
+            b1.type = 'button'; b1.className = 'px-3 py-1.5 text-xs rounded-lg bg-gray-100 hover:bg-gray-200';
+            b1.textContent = 'คัดลอกกราฟ'; b1.addEventListener('click', () => copyPNGWithTitle(cv));
+            const b2 = document.createElement('button');
+            b2.type = 'button'; b2.className = 'px-3 py-1.5 text-xs rounded-lg bg-gray-100 hover:bg-gray-200';
+            b2.textContent = 'ดาวน์โหลด PNG'; b2.addEventListener('click', () => downloadPNGWithTitle(cv, id + '.png'));
+            bar.appendChild(b1); bar.appendChild(b2); header.appendChild(bar);
+        }
+
+        function injectChartToolbars() {
+            ['timelineChart', 'weeklyChart', 'eventGroupPieChart', 'provinceChart', 'priorityChart', 'statusChart'].forEach(addChartToolbar);
+        }
+
+        function exportTableToExcel(tbl, filename) {
+            ensureXLSX(function () {
+                try { XLSX.writeFile(XLSX.utils.table_to_book(tbl, { sheet: 'Table' }), filename || 'table.xlsx'); }
+                catch (e) { alert('ไม่สามารถส่งออก Excel ได้'); }
+            });
+        }
+
+        // หมายเหตุ: ตัวแปร `let currentData` ไม่ใช่ property ของ window จึงอ้างถึงโดยตรง
+        function exportCurrentDataToExcel(filename) {
+            ensureXLSX(function () {
+                try {
+                    if (!Array.isArray(currentData) || !currentData.length) { alert('ไม่มีข้อมูล'); return; }
+                    const wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(currentData), 'Data');
+                    XLSX.writeFile(wb, filename || 'dashboard_data.xlsx');
+                } catch (e) { alert('ไม่สามารถส่งออก Excel ได้'); }
+            });
+        }
+
+        function insertMainTableButtons() {
+            const header = document.querySelector('#dataTableSection .flex.items-center.justify-between');
+            const tbl = document.getElementById('dataTable');
+            if (!header || !tbl || header.querySelector('[data-sun-mainexcel]')) return;
+            const box = document.createElement('div');
+            box.className = 'flex items-center gap-2'; box.setAttribute('data-sun-mainexcel', '1');
+            const x1 = document.createElement('button');
+            x1.type = 'button'; x1.className = 'px-3 py-1.5 text-sm rounded-lg bg-gray-100 hover:bg-gray-200';
+            x1.textContent = 'ดาวน์โหลดตาราง (Excel)';
+            x1.addEventListener('click', () => exportTableToExcel(tbl, 'table_display.xlsx'));
+            const x2 = document.createElement('button');
+            x2.type = 'button'; x2.className = 'px-3 py-1.5 text-sm rounded-lg bg-emerald-100 hover:bg-emerald-200';
+            x2.textContent = 'ดาวน์โหลดข้อมูลที่กรองแล้ว (Excel)';
+            x2.addEventListener('click', () => exportCurrentDataToExcel('dashboard_data.xlsx'));
+            box.appendChild(x1); box.appendChild(x2); header.appendChild(box);
+        }
+
+        function insertEventListExcelButton() {
+            const tbl = document.getElementById('eventListTable'); if (!tbl) return;
+            const card = tbl.closest('.bg-white') || tbl.parentElement; if (!card) return;
+            let header = card.querySelector('.flex.items-center.mb-6');
+            if (!header) return;
+            if (header.querySelector('[data-sun-eventexcel]')) return;
+            const box = document.createElement('div');
+            box.className = 'ml-auto flex items-center gap-2'; box.setAttribute('data-sun-eventexcel', '1');
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'px-3 py-1.5 text-sm rounded-lg bg-gray-100 hover:bg-gray-200';
+            btn.textContent = 'ดาวน์โหลดตาราง (Excel)';
+            btn.addEventListener('click', () => exportTableToExcel(tbl.querySelector('table') || tbl, 'event_list.xlsx'));
+            box.appendChild(btn); header.appendChild(box);
+        }
+
+        function removeCSVButtons() {
+            document.querySelectorAll('button').forEach(b => { if ((b.textContent || '').toLowerCase().includes('csv')) b.remove(); });
+        }
+
+        function boot() { removeCSVButtons(); injectChartToolbars(); insertMainTableButtons(); insertEventListExcelButton(); }
+        document.addEventListener('DOMContentLoaded', boot);
+    })();
     </script>
 </body>
 </html>
